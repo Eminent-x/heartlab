@@ -6,7 +6,13 @@
       "front_man": "lab_guide",
       "hocon": "./ihd_scenario_lab.network.json",
       "description": "Test prevention and treatment scenarios on a mathematical model of ischemic heart disease in Nigeria, and get the results explained.",
-      "tags": ["agentified-website", "health", "research-model", "nigeria", "epidemiology"],
+      "tags": [
+        "agentified-website",
+        "health",
+        "research-model",
+        "nigeria",
+        "epidemiology"
+      ],
       "sample_queries": [
         "What happens to heart disease in Nigeria over 100 years if we do nothing?",
         "Which matters more, prevention or better treatment?",
@@ -34,14 +40,26 @@
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
-  "theme": { "primary": "#be123c" },
+  "theme": {
+    "primary": "#be123c"
+  },
   "linking": {
     "protocol": "nsdeploy-link/v1",
     "exports": [
-      { "network": "ihd_scenario_lab", "front_man": "lab_guide", "aliases": ["ihd_scenario_lab", "lab_guide"], "url": "ihd_scenario_lab" }
+      {
+        "network": "ihd_scenario_lab",
+        "front_man": "lab_guide",
+        "aliases": [
+          "ihd_scenario_lab",
+          "lab_guide"
+        ],
+        "url": "ihd_scenario_lab"
+      }
     ],
     "imports": [],
-    "link_updates": { "mode": "browser-local" }
+    "link_updates": {
+      "mode": "browser-local"
+    }
   },
   "deployment": {
     "mode": "static",
@@ -55,6 +73,12 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_lab_state", "run_scenario", "run_uncertainty", "show_scenario", "get_model_info"]
+    "agentTools": [
+      "compare_scenarios",
+      "run_uncertainty",
+      "show_scenario",
+      "get_lab_state",
+      "get_model_info"
+    ]
   }
 }

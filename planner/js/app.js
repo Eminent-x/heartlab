@@ -50,7 +50,7 @@ export class PlannerPage {
       prevention: c.prevention,
       treatment: c.treatment,
       totalCostNaira: c.totalCostM * 1e6,
-      components: c.chosen.map((x) => ({ name: x.name, kind: x.kind, effect: x.effect, costNaira: x.costM * 1e6 })),
+      components: c.chosen.map((x) => `${x.name}: ${x.kind} ${Math.round(x.effect * 100)}%, ₦${x.costM}m`),
       scorecard: this.card,
       labPage: this.doc.querySelector("#lab-link")?.href || null,
       howToScore: `Ask the IHD Scenario Lab to run two scenarios with its calibrated model over ${this.plan.years} years: the baseline (prevention 0, treatment 0) and this plan (prevention ${c.prevention}, treatment ${c.treatment}).`,

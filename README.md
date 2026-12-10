@@ -52,8 +52,8 @@ Results are scenarios for planning and teaching, not forecasts or medical advice
 | --- | --- |
 | Public manifest and resolved network, with CORS | `*/agent-manifest.json`, `*/<network>.network.json`, `*/_headers` |
 | Browser runtime | `*/runtime/`, copied unchanged from the agentify-website skill |
-| Two-agent network | Lab: `lab_guide` delegates numbers to `model_analyst` |
-| Site actions with effects | Lab: `run_scenario`, `run_uncertainty`, `get_model_info`, `get_lab_state` (read) and `show_scenario` (write). Planner: `get_plan` (read), `set_plan` and `record_lab_result` (write) |
+| Two-agent network | Lab: `lab_guide` answers with one `compare_scenarios` call and delegates "how sure?" questions to `uncertainty_analyst` |
+| Site actions with effects | Lab: `compare_scenarios` (baseline plus up to six scenarios in one call), `run_uncertainty`, `get_model_info`, `get_lab_state` (read) and `show_scenario` (write). Planner: `get_plan` (read), `set_plan` and `record_lab_result` (write) |
 | Peer site call after consent | The planner lists the lab's network URL in its agent's `tools` and the lab's origin in `allowed_peers` |
 | Cross-site actions | The lab's `bridge/bridge-actions.js` shares three read-only actions with every site |
 | Pluggable inference (BYOK) | ⚙ AI model settings on each site: Otari, OpenRouter, Groq or any compatible provider |
@@ -80,7 +80,7 @@ runtime also keeps it in a cookie that other local pages can read.
 ## Tests and checks
 
 ```shell
-cd lab && npm test        # 15 tests: thesis reproduction and calibration
+cd lab && npm test        # 18 tests: thesis reproduction and calibration
 cd planner && npm test    # 5 tests: plan maths and scorecard checks
 node $SKILL_DIR/scripts/build_network.mjs lab/ihd_scenario_lab.hocon --manifest lab/agent-manifest.json --check
 node $SKILL_DIR/scripts/build_network.mjs planner/heart_campaign_planner.hocon --manifest planner/agent-manifest.json --check

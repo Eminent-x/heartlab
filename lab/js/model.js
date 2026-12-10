@@ -489,3 +489,52 @@ export function modelInfo() {
     defaultModel: "calibrated",
   };
 }
+
+/**
+ * Run the baseline and up to six scenarios in one call, with only the numbers an agent
+ * needs. One tool call instead of one per scenario keeps each question cheap.
+ *
+ * :param model: "calibrated" or "thesis".
+ * :param years: Horizon for every scenario.
+ * :param scenarios: [{prevention, treatment}], the baseline is added automatically.
+ * :return: {ok, model, years, baseline, scenarios[]} or {ok:false, reason}.
+ */
+export function compareScenarios({ model = "calibrated", years = 25, scenarios = [] } = {}) {
+  if (!Array.isArray(scenarios) || scenarios.length > 6) {
+    return { ok: false, reason: "Give between 0 and 6 scenarios; the baseline is always included." };
+  }
+  const base = summarize({ model, years });
+  if (!base.ok) return base;
+  const brief = (r) => ({ r0: round(r.r0, 3), rtStart: r.rtStart, rtEnd: r.rtEnd, resurgenceYear: r.resurgenceYear, deaths: r.ihdDeathsPer100kStart });
+  const out = [];
+  for (const sc of scenarios) {
+    const r = summarize({ model, years, prevention: sc.prevention ?? 0, treatment: sc.treatment ?? 0 });
+    if (!r.ok) return r;
+    out.push({ prevention: r.prevention, treatment: r.treatment, ...brief(r), deathsAverted: base.ihdDeathsPer100kStart - r.ihdDeathsPer100kStart });
+  }
+  return {
+    ok: true,
+    model,
+    years,
+    baseline: brief(base),
+    scenarios: out,
+    note: "deaths = IHD deaths per 100,000 people (at the start) over the horizon; resurgenceYear null = no return of Rt through 1 within the horizon.",
+  };
+}
+
+/** A short description of the model for agents: the essentials, without the long lists. */
+export function modelBrief() {
+  const info = modelInfo();
+  return {
+    title: info.title,
+    author: info.author,
+    groups: info.compartments,
+    equations: info.equations,
+    r0Formula: info.r0Formula,
+    rtFormula: info.rtFormula,
+    thesis: { r0: info.r0, keyFinding: info.keyFinding, parameters: Object.fromEntries(Object.entries(info.parameters).map(([k, v]) => [k, `${v.value} (${v.source})`])) },
+    calibrated: { r0: info.calibrated.r0, keyFinding: info.calibrated.keyFinding, targets: info.calibrated.targets, assumptions: info.calibrated.assumptions },
+    sensitivityOfR0: info.sensitivity,
+    assumptions: info.assumptions,
+  };
+}

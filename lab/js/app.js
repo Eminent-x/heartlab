@@ -77,10 +77,10 @@ export class LabPage {
   /** What the visitor sees now: the scenario on screen and its headline numbers. */
   getState() {
     const s = this.state;
+    const on = summarize({ model: s.model, prevention: s.prevention, treatment: s.treatment, years: s.years });
     return {
-      onScreen: summarize({ model: s.model, prevention: s.prevention, treatment: s.treatment, years: s.years }),
+      onScreen: { model: s.model, prevention: s.prevention, treatment: s.treatment, years: s.years, r0: round(on.r0, 3), rtStart: on.rtStart, rtEnd: on.rtEnd, resurgenceYear: on.resurgenceYear, deaths: on.ihdDeathsPer100kStart },
       uncertainty: this.bands && this.bandsFor === this.key() ? { r0: this.bands.r0, resurgence: this.bands.resurgence, ihdDeathsPer100kStart: this.bands.ihdDeathsPer100kStart, samples: this.bands.samples } : "still computing or not run",
-      thesisScenarios: THESIS_SCENARIOS.map((x) => ({ id: x.id, label: x.label, prevention: x.prevention, treatment: x.treatment })),
     };
   }
 
@@ -95,19 +95,14 @@ export class LabPage {
     if (!result.ok) return result;
     this.setState({ model, prevention, treatment, years });
     this.doc.querySelector("#lab").scrollIntoView({ behavior: "smooth", block: "start" });
-    return result;
+    return { ok: true, shown: { model, prevention, treatment, years }, r0: round(result.r0, 3), resurgenceYear: result.resurgenceYear, deaths: result.ihdDeathsPer100kStart };
   }
 
   /** Uncertainty for a scenario, without the long time series. */
   runUncertainty({ model = "calibrated", prevention = 0, treatment = 0, years = 25, samples = 150 }) {
     const u = uncertainty({ model, prevention, treatment, years, samples });
     if (!u.ok) return u;
-    const last = u.t.length - 1;
-    return {
-      ok: true, model, prevention, treatment, years, samples: u.samples, ranges: u.ranges,
-      r0: u.r0, resurgence: u.resurgence, ihdDeathsPer100kStart: u.ihdDeathsPer100kStart,
-      symptomaticPer100kAtHorizon: { p5: Math.round(u.symptomatic.p5[last] * 1e5), p50: Math.round(u.symptomatic.p50[last] * 1e5), p95: Math.round(u.symptomatic.p95[last] * 1e5) },
-    };
+    return { ok: true, model, years, prevention, treatment, samples: u.samples, r0: u.r0, resurgence: u.resurgence, deaths: u.ihdDeathsPer100kStart };
   }
 
   modelInfo() {

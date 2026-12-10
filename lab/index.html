@@ -191,7 +191,7 @@
         <h2 id="agents-heading">For agents and other sites</h2>
         <p>Research models usually sit in PDFs. This one is an open agentic website, so any site's agent can call it, for example a health campaign planner that wants its plan scored. Add the network to your agent's <code>tools</code>, and this site's origin to your manifest's <code>allowed_peers</code>:</p>
         <pre class="code"><code>"tools": ["<span id="network-url">https://this-site/ihd_scenario_lab</span>"]</code></pre>
-        <p>It shares three read-only actions with every site: <code>run_scenario</code>, <code>run_uncertainty</code> and <code>get_model_info</code>. Your visitor sees a consent card before anything is sent, and nothing about them reaches this site.</p>
+        <p>It shares three read-only actions with every site: <code>compare_scenarios</code> (the baseline and up to six scenarios in one call), <code>run_uncertainty</code> and <code>get_model_info</code>. Your visitor sees a consent card before anything is sent, and nothing about them reaches this site.</p>
       </section>
     </main>
 

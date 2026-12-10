@@ -130,3 +130,27 @@ test("calibrated uncertainty re-solves the calibration and keeps deaths near the
 test("an unknown model name is refused", () => {
   assert.equal(summarize({ model: "other" }).ok, false);
 });
+
+// ---- One-call comparison for agents ----
+import { compareScenarios, modelBrief } from "../js/model.js";
+
+test("compare_scenarios runs the baseline and several scenarios in one call, matching summarize", () => {
+  const c = compareScenarios({ years: 100, scenarios: [{ prevention: 0.5 }, { treatment: 1 }, { prevention: 0.7 }] });
+  assert.equal(c.ok, true);
+  assert.equal(c.scenarios.length, 3);
+  const direct = summarize({ years: 100, prevention: 0.5 });
+  assert.equal(c.scenarios[0].deaths, direct.ihdDeathsPer100kStart);
+  assert.equal(c.scenarios[0].deathsAverted, c.baseline.deaths - direct.ihdDeathsPer100kStart);
+  assert.ok(c.scenarios[2].r0 < 1);
+});
+
+test("compare_scenarios refuses more than six scenarios and bad values", () => {
+  assert.equal(compareScenarios({ years: 25, scenarios: Array(7).fill({}) }).ok, false);
+  assert.equal(compareScenarios({ years: 25, scenarios: [{ prevention: 2 }] }).ok, false);
+});
+
+test("agent-facing results stay small, so each question stays cheap", () => {
+  const c = compareScenarios({ years: 100, scenarios: [{ prevention: 0.5 }, { treatment: 1 }, { prevention: 0.5, treatment: 1 }] });
+  assert.ok(JSON.stringify(c).length < 1200, String(JSON.stringify(c).length));
+  assert.ok(JSON.stringify(modelBrief()).length < 3500);
+});

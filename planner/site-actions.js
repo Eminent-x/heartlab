@@ -7,9 +7,9 @@ const RESULT_SIDE = {
   additionalProperties: false,
   required: ["r0", "ihdDeathsPer100kStart"],
   properties: {
-    r0: { type: "number", minimum: 0, maximum: 50, description: "R0 exactly as the lab reported it." },
-    resurgenceYear: { type: "number", minimum: 0, maximum: 200, description: "The lab's resurgence year. Leave it out when the lab reported none (null)." },
-    ihdDeathsPer100kStart: { type: "number", minimum: 0, maximum: 100000, description: "IHD deaths per 100,000 exactly as the lab reported them." },
+    r0: { type: "number", minimum: 0, maximum: 50, description: "R0 as the lab reported." },
+    resurgenceYear: { type: "number", minimum: 0, maximum: 200, description: "Resurgence year as reported; omit if none." },
+    ihdDeathsPer100kStart: { type: "number", minimum: 0, maximum: 100000, description: "IHD deaths per 100,000 as reported." },
   },
 };
 
@@ -17,14 +17,14 @@ class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_plan",
-      description: "Read the campaign plan on the page: its components with their assumed effects and costs, the combined prevention and treatment fractions, horizon, area population, total cost, any scorecard shown, and the exact request to send to the IHD Scenario Lab. Call it first in every turn about the plan: the visitor can change it on the page. Changes nothing.",
+      description: "Read the plan on the page: combined prevention and treatment, years, population, costs, any scorecard, and the exact request for the lab. Call it first in every turn about the plan.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getPlan(),
     });
     actions.register({
       name: "set_plan",
-      description: "Change the plan on the page when the visitor asks: the horizon in years, the area population, or switch components on or off by id. Clears the old scorecard. Returns the updated plan, or ok false with a reason.",
+      description: "Change the plan when the visitor asks: years, population, or components on or off by id. Clears the scorecard.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -44,7 +44,7 @@ class SiteActions {
     });
     actions.register({
       name: "record_lab_result",
-      description: "Show the IHD Scenario Lab's results on the page as a scorecard with deaths averted and cost per death averted. Call it only with numbers copied exactly from the lab's reply, for the baseline and for this plan, with the prevention, treatment and years the lab ran. The page refuses results for a different plan.",
+      description: "Show the lab's results as a scorecard (deaths averted, cost per death averted). Use numbers copied exactly from the lab's reply. Refused for a different plan.",
       effect: "write",
       inputSchema: {
         type: "object",

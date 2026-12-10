@@ -1,51 +1,56 @@
-// Registers the lab's page operations with the agent runtime. They wrap App.page, so the
-// assistant and the controls share one set of rules. The model computes every number.
+// Registers the lab's page operations with the agent runtime. They wrap App.page. The model
+// computes every number. Descriptions are short on purpose: every AI call sends them.
 import { App } from "./js/app.js";
+import { compareScenarios, modelBrief } from "./js/model.js";
 
-const SCENARIO_PROPS = {
-  model: { type: "string", enum: ["calibrated", "thesis"], description: "Which version: \"calibrated\" (default; matches Nigeria's WHO IHD death rate) or \"thesis\" (the published thesis values, illustrative deaths)." },
-  prevention: { type: "number", minimum: 0, maximum: 0.95, description: "Fraction by which risk-factor spread (beta1 and beta2) is cut: 0.5 means a 50% cut. 0 for none." },
-  treatment: { type: "number", minimum: 0, maximum: 3, description: "Fractional increase in the treatment rate gamma: 1 means doubled. 0 for none." },
-  years: { type: "integer", minimum: 1, maximum: 200, description: "Horizon in years. The thesis used 25; use 100 to see the long-run return of IHD." },
-};
+const MODEL = { type: "string", enum: ["calibrated", "thesis"], description: "calibrated (default, matches Nigeria's data) or thesis (as published)." };
+const YEARS = { type: "integer", minimum: 1, maximum: 200, description: "Horizon in years (thesis used 25)." };
+const PREVENTION = { type: "number", minimum: 0, maximum: 0.95, description: "Cut in risk-factor spread: 0.5 = 50%." };
+const TREATMENT = { type: "number", minimum: 0, maximum: 3, description: "Rise in treatment rate: 1 = doubled." };
 
 class SiteActions {
   static registerActions(actions) {
     actions.register({
+      name: "compare_scenarios",
+      description: "Run the heart-disease model for the baseline plus up to 6 scenarios in one call. Returns R0, Rt start and end, resurgence year, IHD deaths and deaths averted per 100,000.",
+      effect: "read",
+      inputSchema: {
+        type: "object", additionalProperties: false, required: ["years", "scenarios"],
+        properties: {
+          model: MODEL, years: YEARS,
+          scenarios: { type: "array", maxItems: 6, items: { type: "object", additionalProperties: false, properties: { prevention: PREVENTION, treatment: TREATMENT } }, description: "Scenarios besides the baseline; [] for the baseline only." },
+        },
+      },
+      execute: (args) => compareScenarios(args),
+    });
+    actions.register({
+      name: "run_uncertainty",
+      description: "How sure: run one scenario ~150 times with uncertain inputs varied; returns 5th/50th/95th percentiles of R0, resurgence year and deaths.",
+      effect: "read",
+      timeoutMs: 60000,
+      inputSchema: { type: "object", additionalProperties: false, required: ["years"], properties: { model: MODEL, years: YEARS, prevention: PREVENTION, treatment: TREATMENT } },
+      execute: (args) => App.page.runUncertainty(args),
+    });
+    actions.register({
+      name: "show_scenario",
+      description: "Show a scenario on the page (sliders and charts). Only when the visitor asks to see it.",
+      effect: "write",
+      inputSchema: { type: "object", additionalProperties: false, required: ["years"], properties: { model: MODEL, years: YEARS, prevention: PREVENTION, treatment: TREATMENT } },
+      execute: (args) => App.page.showScenario(args),
+    });
+    actions.register({
       name: "get_lab_state",
-      description: "Read the scenario the visitor sees on the page now, its headline numbers and uncertainty if computed, and the list of thesis scenarios. Call it when the visitor says \"this\", \"on screen\" or \"the chart\". Changes nothing.",
+      description: "Read the scenario shown on the page now and its numbers. For \"this\" or \"on screen\".",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
     });
     actions.register({
-      name: "run_scenario",
-      description: "Run the SEITCR heart-disease model for one scenario without changing the page. Returns R0, Rt at the start and end, the resurgence year (when Rt rises back through 1, or null), the lowest point of symptomatic IHD, the state at the horizon and IHD deaths, all per 100,000 people at the start. Call it once per scenario you compare; for the baseline use prevention 0 and treatment 0.",
-      effect: "read",
-      inputSchema: { type: "object", additionalProperties: false, required: ["prevention", "treatment", "years"], properties: SCENARIO_PROPS },
-      execute: (args) => App.page.runScenario(args),
-    });
-    actions.register({
-      name: "run_uncertainty",
-      description: "Run a scenario about 150 times with each estimated rate varied by plus or minus 25% (births and deaths 5%), and return the 5th, 50th and 95th percentiles of R0, the resurgence year, deaths and symptomatic cases at the horizon. Call it when the visitor asks how sure the results are. Takes a second or two. Changes nothing.",
-      effect: "read",
-      timeoutMs: 60000,
-      inputSchema: { type: "object", additionalProperties: false, required: ["prevention", "treatment", "years"], properties: SCENARIO_PROPS },
-      execute: (args) => App.page.runUncertainty(args),
-    });
-    actions.register({
-      name: "show_scenario",
-      description: "Set the page's sliders and horizon to a scenario and redraw its charts, replacing what the visitor sees. Call it only when the visitor asks to see or show a scenario on the page. Returns the same numbers as run_scenario.",
-      effect: "write",
-      inputSchema: { type: "object", additionalProperties: false, required: ["prevention", "treatment", "years"], properties: SCENARIO_PROPS },
-      execute: (args) => App.page.showScenario(args),
-    });
-    actions.register({
       name: "get_model_info",
-      description: "Read the model itself: its six groups, equations, R0 formula and exact value, the Rt formula, each parameter with its meaning and source, the sensitivity indices of R0, the assumptions, what this lab adds to the thesis, and its key finding. Call it before explaining how the model works or why a parameter matters. Changes nothing.",
+      description: "Read how the model works: groups, equations, R0 and Rt, parameters and sources, calibration, assumptions.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.modelInfo(),
+      execute: () => modelBrief(),
     });
   }
 }
