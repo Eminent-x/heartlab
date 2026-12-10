@@ -21,7 +21,7 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": ["http://127.0.0.1:8090"],
+  "allowed_peers": ["https://ihd-scenario-lab.netlify.app"],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],

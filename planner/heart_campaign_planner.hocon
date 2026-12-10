@@ -1,6 +1,6 @@
 # Heart Campaign Planner assistant. Source of truth for heart_campaign_planner.network.json.
 # Build: node SKILL_DIR/scripts/build_network.mjs heart_campaign_planner.hocon --manifest agent-manifest.json
-# Local partner URL; before hosting, replace it (here, in link_labels and in allowed_peers) with the lab's https URL.
+# Partner: the IHD Scenario Lab's live network URL.
 {
     "metadata": {
         "description": "Plan a heart-health campaign and have the IHD Scenario Lab score it: deaths averted and cost per death averted.",
@@ -24,7 +24,7 @@
     },
 
     "link_labels": {
-        "http://127.0.0.1:8090/ihd_scenario_lab": "IHD Scenario Lab"
+        "https://ihd-scenario-lab.netlify.app/ihd_scenario_lab": "IHD Scenario Lab"
     },
 
     "commondefs": {
@@ -88,7 +88,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["http://127.0.0.1:8090/ihd_scenario_lab"]
+            "tools": ["https://ihd-scenario-lab.netlify.app/ihd_scenario_lab"]
         }
     ]
 }

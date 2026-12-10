@@ -14,6 +14,11 @@ Research models usually sit in PDFs that decision-makers never run. Here the mod
 agent that any site can call, and the planning tool owns only its own part: costs and local
 choices. The science stays with the lab.
 
+## Live sites
+
+- IHD Scenario Lab: https://ihd-scenario-lab.netlify.app (network URL: https://ihd-scenario-lab.netlify.app/ihd_scenario_lab)
+- Heart Campaign Planner: https://heart-campaign-planner.netlify.app (network URL: https://heart-campaign-planner.netlify.app/heart_campaign_planner)
+
 ## The model
 
 A SEITCR compartmental model (Susceptible, Exposed to risk factors, symptomatic IHD,
@@ -68,7 +73,7 @@ node $SKILL_DIR/scripts/serve_site.mjs lab --port 8090 --open-as 127.0.0.1
 node $SKILL_DIR/scripts/serve_site.mjs planner --port 8091 --open-as localhost
 ```
 
-Open http://localhost:8091/ for the planner and http://127.0.0.1:8090/ for the lab. Add your
+Open http://localhost:8091/ for the planner and http://127.0.0.1:8090/ for the lab. The planner calls the live lab at https://ihd-scenario-lab.netlify.app/ihd_scenario_lab; to test against a local lab, put its local network URL in the planner's `.hocon` (`tools` and `link_labels`) and `allowed_peers`, and rebuild. Add your
 own AI key in **⚙ AI model settings**, preferably one with a spending limit: on localhost the
 runtime also keeps it in a cookie that other local pages can read.
 
