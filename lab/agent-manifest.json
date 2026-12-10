@@ -1,0 +1,60 @@
+{
+  "brand": "IHD Scenario Lab",
+  "networks": [
+    {
+      "name": "ihd_scenario_lab",
+      "front_man": "lab_guide",
+      "hocon": "./ihd_scenario_lab.network.json",
+      "description": "Test prevention and treatment scenarios on a mathematical model of ischemic heart disease in Nigeria, and get the results explained.",
+      "tags": ["agentified-website", "health", "research-model", "nigeria", "epidemiology"],
+      "sample_queries": [
+        "What happens to heart disease in Nigeria over 100 years if we do nothing?",
+        "Which matters more, prevention or better treatment?",
+        "Show me a 40% prevention campaign over 50 years on the page.",
+        "How sure are these results?",
+        "Do I have heart disease? I get chest pain when I climb stairs."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other sites can call this network; it calls none."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ihd_scenario_lab",
+    "front_man": "lab_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#be123c" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "ihd_scenario_lab", "front_man": "lab_guide", "aliases": ["ihd_scenario_lab", "lab_guide"], "url": "ihd_scenario_lab" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_lab_state", "run_scenario", "run_uncertainty", "show_scenario", "get_model_info"]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "heart_campaign_planner"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

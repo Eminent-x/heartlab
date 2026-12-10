@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ihd_scenario_lab",
+      "front_man": "lab_guide",
+      "aliases": [
+        "ihd_scenario_lab",
+        "lab_guide"
+      ],
+      "url": "ihd_scenario_lab"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

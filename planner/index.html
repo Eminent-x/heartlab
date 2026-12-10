@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Heart Campaign Planner: plan it, then have it scored by an independent model</title>
+    <meta name="description" content="Plan a heart-health campaign for a Nigerian state or area. Its assistant asks the IHD Scenario Lab, another agentic website, to score the plan, and the planner turns the result into deaths averted and cost per death averted.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Heart Campaign Planner home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="5" width="24" height="23" rx="4" fill="#0f766e"/><path d="M9 12h14M9 17h9M9 22h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M24 20l-3 3-1.5-1.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Heart Campaign Planner</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#plan">Plan</a>
+        <a href="#scorecard">Scorecard</a>
+        <a href="#assistant">Assistant</a>
+        <a href="#how">How it works</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="eyebrow">A second agentic website that calls the IHD Scenario Lab</p>
+        <h1 id="hero-heading">Plan a heart-health campaign. Get it scored.</h1>
+        <p class="lede">Choose what your state or area would do and what it would cost. The assistant asks the <a id="lab-link" href="http://127.0.0.1:8090/">IHD Scenario Lab</a>, an independent model on another site, how much heart disease the plan prevents. The planner then works out deaths averted and the cost of each one.</p>
+        <p class="disclaimer">The effect sizes and costs below are example assumptions: replace them with your own. Scenarios, not forecasts.</p>
+      </section>
+
+      <section id="plan" aria-labelledby="plan-heading">
+        <h2 id="plan-heading">Your plan</h2>
+        <div class="card">
+          <div class="plan-top">
+            <label>Area population <input id="plan-pop" type="text" inputmode="numeric" value="10,000,000"></label>
+            <label>Horizon
+              <select id="plan-years"><option value="25">25 years</option><option value="50">50 years</option><option value="100">100 years</option></select>
+            </label>
+          </div>
+          <div id="levers" class="levers"></div>
+          <p id="plan-status" class="status" role="status"></p>
+        </div>
+        <div class="card plan-sum-card">
+          <div id="plan-summary" class="plan-summary"></div>
+          <div class="score-row">
+            <button id="score-button" type="button" class="primary">Ask the IHD Scenario Lab to score this plan</button>
+            <p class="small muted">The lab receives only this: <q id="request-preview"></q> No costs, no names, nothing about you.</p>
+          </div>
+          <p id="score-status" class="status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="scorecard" aria-labelledby="score-heading">
+        <h2 id="score-heading">Scorecard</h2>
+        <div id="scorecard-body" class="card" aria-live="polite"></div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Planning assistant</h2>
+        <p>Ask it to score the plan, compare plans ("what if we drop the drug programme?") or explain the result. It asks the IHD Scenario Lab only after you approve the consent card.</p>
+        <p class="assistant-note">Your messages go to the AI provider you choose in the settings below. The lab's model runs in this browser, on your key, and sees only the request on the card.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still build a plan above.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section id="how" class="how" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol class="steps">
+          <li><strong>You build the plan here.</strong> Each component has your assumed effect: prevention cuts the spread of risk factors, healthcare raises the treatment rate. Prevention effects combine (each cuts what is left); treatment effects add up.</li>
+          <li><strong>The assistant asks the lab.</strong> After you approve a consent card naming the IHD Scenario Lab, the lab's own agents run in this browser and call its model through its shared, read-only actions.</li>
+          <li><strong>The lab answers with model results only:</strong> R₀, the resurgence year and IHD deaths per 100,000, for the baseline and for your plan.</li>
+          <li><strong>The planner checks and scores.</strong> It refuses a result for a different plan, then turns deaths per 100,000 into deaths averted in your area and cost per death averted.</li>
+        </ol>
+        <p class="small muted">Two independent sites, each owning its part: the planner owns costs and local choices, the lab owns the science. Neither needs the other's code, and no central platform sits in between.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>A demo planner for the Open Agentic Web. The model belongs to the IHD Scenario Lab (Olawuyi Amen Richard). Example figures; scenarios, not medical advice.</p>
+    </footer>
+  </body>
+</html>

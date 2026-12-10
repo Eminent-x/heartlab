@@ -1,0 +1,60 @@
+{
+  "brand": "Heart Campaign Planner",
+  "networks": [
+    {
+      "name": "heart_campaign_planner",
+      "front_man": "campaign_advisor",
+      "hocon": "./heart_campaign_planner.network.json",
+      "description": "Plan a heart-health campaign and have the IHD Scenario Lab score it: deaths averted and cost per death averted.",
+      "tags": ["agentified-website", "health", "planning", "nigeria"],
+      "sample_queries": [
+        "Score my current plan with the IHD Scenario Lab.",
+        "What if we drop the drug programme? Score it again.",
+        "Switch to 100 years and score the plan.",
+        "Which component gives the best value?",
+        "Book me a blood-pressure check."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["http://127.0.0.1:8090"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the IHD Scenario Lab in allowed_peers after the visitor agrees on a consent card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "heart_campaign_planner",
+    "front_man": "campaign_advisor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": { "primary": "#0f766e" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      { "network": "heart_campaign_planner", "front_man": "campaign_advisor", "aliases": ["heart_campaign_planner", "campaign_advisor"], "url": "heart_campaign_planner" }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_plan", "set_plan", "record_lab_result"]
+  }
+}

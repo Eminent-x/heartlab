@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "heart_campaign_planner",
+      "front_man": "campaign_advisor",
+      "aliases": [
+        "heart_campaign_planner",
+        "campaign_advisor"
+      ],
+      "url": "heart_campaign_planner"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

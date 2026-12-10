@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IHD Scenario Lab: heart disease in Nigeria, what would change it?</title>
+    <meta name="description" content="A live, agent-callable version of a mathematical model of ischemic heart disease in Nigeria. Test prevention and treatment scenarios, see when heart disease returns, and ask the assistant to explain.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="IHD Scenario Lab home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S3 20.5 3 11.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 3.5C29 20.5 16 28 16 28Z" fill="#be123c"/><path d="M6 16h5l2-4 3 8 2-4h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>IHD Scenario Lab</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#lab">Lab</a>
+        <a href="#model">The model</a>
+        <a href="#calibration">Calibration</a>
+        <a href="#assistant">Ask</a>
+        <a href="#for-agents">For agents</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="eyebrow">A graded research model, now live and callable by agents</p>
+        <h1 id="hero-heading">Heart disease in Nigeria: what would change it?</h1>
+        <p class="lede">Ischemic heart disease is a leading cause of death in Nigeria. This lab runs a mathematical model of how its risk factors spread and progress. Test prevention and treatment, and see how many lives each could save.</p>
+        <p class="disclaimer">Population scenarios for planning and teaching. Not medical advice, and not a forecast.</p>
+      </section>
+
+      <section id="lab" class="lab" aria-labelledby="lab-heading">
+        <h2 id="lab-heading" class="visually-hidden">Scenario lab</h2>
+        <div class="controls card">
+          <div class="control-row">
+            <div class="segmented" role="group" aria-label="Model version">
+              <span class="seg-label">Model</span>
+              <button type="button" data-model="calibrated" aria-pressed="true">Calibrated to Nigerian data</button>
+              <button type="button" data-model="thesis" aria-pressed="false">Thesis model (as published)</button>
+            </div>
+          </div>
+          <p id="model-note" class="small muted model-note"></p>
+          <div class="control">
+            <label for="prevention">Prevention: cut risk-factor spread <span class="hint">(education, tobacco control, diet)</span></label>
+            <div class="slider-row"><input id="prevention" type="range" min="0" max="90" step="5" value="0"><output id="prevention-out" for="prevention">none</output></div>
+          </div>
+          <div class="control">
+            <label for="treatment">Healthcare: increase the treatment rate <span class="hint">(access, diagnosis, drugs)</span></label>
+            <div class="slider-row"><input id="treatment" type="range" min="0" max="200" step="5" value="0"><output id="treatment-out" for="treatment">none</output></div>
+          </div>
+          <div class="control-row">
+            <div class="segmented" role="group" aria-label="Time horizon">
+              <span class="seg-label">Horizon</span>
+              <button type="button" data-years="25" aria-pressed="true">25 years</button>
+              <button type="button" data-years="50" aria-pressed="false">50 years</button>
+              <button type="button" data-years="100" aria-pressed="false">100 years</button>
+            </div>
+            <label class="toggle"><input id="log-scale" type="checkbox" checked> Log scale</label>
+          </div>
+          <div class="presets" id="presets" role="group" aria-label="Scenarios from the thesis"><span class="seg-label">Thesis scenarios</span></div>
+        </div>
+
+        <div id="kpis" class="kpis" aria-live="polite"></div>
+        <p id="insight" class="insight" aria-live="polite"></p>
+
+        <div class="chart-card card">
+          <h3>Symptomatic IHD, per 100,000 people</h3>
+          <div id="chart-i" class="chart"></div>
+          <p id="band-status" class="small muted"></p>
+        </div>
+        <div class="chart-card card">
+          <h3>Effective reproduction number, R<sub>t</sub></h3>
+          <p class="small muted">R₀ describes a fully grown population. R<sub>t</sub> = R₀ × S(t) / S₀ describes today. While R<sub>t</sub> is below 1, the burden falls. When it rises through 1, heart disease comes back.</p>
+          <div id="chart-rt" class="chart"></div>
+        </div>
+        <div class="chart-card card">
+          <h3>Where people are</h3>
+          <div class="legend">
+            <span><i style="background:#cbd5e1"></i>Susceptible</span><span><i style="background:#fcd34d"></i>Exposed (risk factors)</span><span><i style="background:#f43f5e"></i>Symptomatic</span><span><i style="background:#38bdf8"></i>Treated</span><span><i style="background:#7c3aed"></i>Chronic</span><span><i style="background:#22c55e"></i>Recovered</span>
+          </div>
+          <div id="chart-mix" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <h3>Compare the thesis scenarios over <span id="compare-years">25</span> years</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Scenario</th><th>R₀</th><th>Resurgence</th><th>IHD deaths per 100,000</th><th>Deaths averted</th></tr></thead>
+              <tbody id="compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="model" class="model" aria-labelledby="model-heading">
+        <h2 id="model-heading">The model</h2>
+        <p>A deterministic SEITCR compartmental model from the final-year project <em>A Mathematical Model for Ischemic Heart Disease</em> by Olawuyi Amen Richard (graded A). Heart disease is not infectious: here, "spread" means the social spread of risk factors such as smoking, poor diet and inactivity.</p>
+
+        <figure class="flow card" aria-label="Flow between the six groups">
+          <svg viewBox="0 0 760 212" role="img" aria-label="People flow from Susceptible to Exposed through contact with Exposed and Symptomatic people, then to Symptomatic at rate tau, Treated at rate gamma, and from Treated to Recovered at rate psi or Chronic at rate kappa. Symptomatic and Chronic people die of IHD at rate delta.">
+            <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+            <g class="node"><rect x="10" y="60" width="96" height="56" rx="10" fill="#e2e8f0"/><text x="58" y="85" text-anchor="middle" class="nt">S</text><text x="58" y="104" text-anchor="middle" class="ns">Susceptible</text></g>
+            <g class="node"><rect x="150" y="60" width="96" height="56" rx="10" fill="#fef3c7"/><text x="198" y="85" text-anchor="middle" class="nt">E</text><text x="198" y="104" text-anchor="middle" class="ns">Exposed</text></g>
+            <g class="node"><rect x="290" y="60" width="96" height="56" rx="10" fill="#ffe4e6"/><text x="338" y="85" text-anchor="middle" class="nt">I</text><text x="338" y="104" text-anchor="middle" class="ns">Symptomatic</text></g>
+            <g class="node"><rect x="430" y="60" width="96" height="56" rx="10" fill="#e0f2fe"/><text x="478" y="85" text-anchor="middle" class="nt">T</text><text x="478" y="104" text-anchor="middle" class="ns">Treated</text></g>
+            <g class="node"><rect x="600" y="8" width="110" height="56" rx="10" fill="#dcfce7"/><text x="655" y="33" text-anchor="middle" class="nt">R</text><text x="655" y="52" text-anchor="middle" class="ns">Recovered</text></g>
+            <g class="node"><rect x="600" y="112" width="110" height="56" rx="10" fill="#ede9fe"/><text x="655" y="137" text-anchor="middle" class="nt">C</text><text x="655" y="156" text-anchor="middle" class="ns">Chronic</text></g>
+            <g class="edges" stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+              <path d="M106 88H148"/><path d="M246 88H288"/><path d="M386 88H428"/><path d="M526 80L598 40"/><path d="M526 96L598 136"/>
+              <path d="M338 116V180"/><path d="M655 168V198"/>
+            </g>
+            <g class="el"><text x="128" y="50" text-anchor="middle">(β₁E+β₂I)S</text><path d="M128 55V80" stroke="#94a3b8" stroke-width="1" fill="none"/><text x="267" y="80" text-anchor="middle">τ</text><text x="407" y="80" text-anchor="middle">γ</text><text x="548" y="48">ψ</text><text x="520" y="142">κ = 1 − ψ</text><text x="346" y="160">δ (IHD death)</text><text x="664" y="190">δ</text><text x="10" y="200">Λ births enter S; every group also dies naturally at rate μ</text></g>
+          </svg>
+        </figure>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Equations (3.0)</h3>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>S</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>Λ</mi><mo>−</mo><mo>(</mo><msub><mi>β</mi><mn>1</mn></msub><mi>E</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>I</mi><mo>)</mo><mi>S</mi><mo>−</mo><mi>μ</mi><mi>S</mi></math>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>E</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>(</mo><msub><mi>β</mi><mn>1</mn></msub><mi>E</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>I</mi><mo>)</mo><mi>S</mi><mo>−</mo><mo>(</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><mo>)</mo><mi>E</mi></math>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>I</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>τ</mi><mi>E</mi><mo>−</mo><mo>(</mo><mi>μ</mi><mo>+</mo><mi>δ</mi><mo>+</mo><mi>γ</mi><mo>)</mo><mi>I</mi></math>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>γ</mi><mi>I</mi><mo>−</mo><mo>(</mo><mi>μ</mi><mo>+</mo><mi>ψ</mi><mo>+</mo><mi>κ</mi><mo>)</mo><mi>T</mi></math>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>C</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>κ</mi><mi>T</mi><mo>−</mo><mo>(</mo><mi>μ</mi><mo>+</mo><mi>δ</mi><mo>)</mo><mi>C</mi></math>
+            <math display="block"><mfrac><mrow><mi>d</mi><mi>R</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>ψ</mi><mi>T</mi><mo>−</mo><mi>μ</mi><mi>R</mi></math>
+            <h3>Risk propagation number (3.93)</h3>
+            <math display="block"><msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mi>Λ</mi><mo>(</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>τ</mi><mo>)</mo></mrow><mrow><mi>μ</mi><msub><mi>x</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>τ</mi><mo>,</mo><mspace width="0.5em"/><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mi>μ</mi><mo>+</mo><mi>δ</mi><mo>+</mo><mi>γ</mi></math>
+            <p class="r0-line">With the thesis values, R₀ = <strong id="r0-exact">1.88275442140</strong>. This lab reproduces it to 11 decimal places, and its tests check every thesis scenario against a high-precision solution.</p>
+          </div>
+          <div class="card">
+            <h3>Parameters (Table 3.3)</h3>
+            <div class="table-wrap"><table class="params"><thead><tr><th></th><th>Meaning (per year)</th><th>Value</th><th>Source</th></tr></thead><tbody id="param-body"></tbody></table></div>
+            <h3>What moves R₀ most (sensitivity, Section 3.16)</h3>
+            <p class="small muted">A 10% rise in a parameter changes R₀ by about 10% × its index.</p>
+            <div id="sens-bars" class="sens"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card finding">
+            <h3>What this lab adds to the thesis</h3>
+            <p><strong>R₀ versus R<sub>t</sub>.</strong> R₀ = 1.88 describes a disease-free population at equilibrium, which with these rates is Λ/μ = 2.75 times today's size. The thesis simulations start with 60% of people susceptible, so R<sub>t</sub> starts at about 0.41 and the burden first falls. As the population grows, R<sub>t</sub> rises through 1 around <strong>year 51</strong>, and heart disease returns towards the endemic level that R₀ predicts.</p>
+            <p><strong>The policy message gets sharper:</strong> prevention's real job is to keep R<sub>t</sub> below 1 as Nigeria's population grows, so the resurgence never comes.</p>
+            <p><strong>Calibration.</strong> A second version keeps the equations but solves the rates so the model reproduces Nigeria's IHD death rate (WHO) and birth and death rates (World Bank). It shows heart disease at a tipping point today (R<sub>t</sub> ≈ 1), with prevention needing to cut risk-factor spread by about 70% to bring R₀ below 1.</p>
+            <p><strong>Uncertainty.</strong> Most rates are estimates, so the lab runs each scenario well over a hundred times with every estimated rate varied by ±25%, and shows the 90% band.</p>
+          </div>
+          <div class="card">
+            <h3>Assumptions and limits</h3>
+            <ul class="tight">
+              <li>"Spread" models the social spread of risk factors, not infection.</li>
+              <li>Treated and chronic patients do not spread risk factors.</li>
+              <li>Recovery (managed remission) is permanent.</li>
+              <li>Births exceed deaths, so the population grows.</li>
+              <li>Thesis version: the IHD death rate δ = 0.40 per year is an estimate and probably high, so its death counts are illustrative. The calibrated version fixes this.</li>
+              <li>One national population, without regional or age differences.</li>
+              <li>Results are scenarios for comparison, not forecasts or medical advice.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="calibration" class="model" aria-labelledby="calibration-heading">
+        <div class="card">
+          <h2 id="calibration-heading">Calibration to Nigerian data</h2>
+          <div id="calibration-body"></div>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the lab</h2>
+        <p>Ask in plain words, for example "What happens in 100 years if we do nothing?", "Which matters more, prevention or treatment?" or "Show me a 40% prevention campaign on the page." The model computes every number, and the assistant explains it.</p>
+        <p class="assistant-note">Your messages and the results you ask about go to the AI provider you choose in the settings below. The assistant cannot change anything except the scenario shown on this page.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The lab above still works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section id="for-agents" class="for-agents" aria-labelledby="agents-heading">
+        <h2 id="agents-heading">For agents and other sites</h2>
+        <p>Research models usually sit in PDFs. This one is an open agentic website, so any site's agent can call it, for example a health campaign planner that wants its plan scored. Add the network to your agent's <code>tools</code>, and this site's origin to your manifest's <code>allowed_peers</code>:</p>
+        <pre class="code"><code>"tools": ["<span id="network-url">https://this-site/ihd_scenario_lab</span>"]</code></pre>
+        <p>It shares three read-only actions with every site: <code>run_scenario</code>, <code>run_uncertainty</code> and <code>get_model_info</code>. Your visitor sees a consent card before anything is sent, and nothing about them reaches this site.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Model: Olawuyi Amen Richard, <em>A Mathematical Model for Ischemic Heart Disease</em>. Open source, built on the <a href="https://github.com/cognizant-ai-labs/agentic-web">Open Agentic Web</a> specification. Scenarios, not medical advice.</p>
+    </footer>
+  </body>
+</html>
