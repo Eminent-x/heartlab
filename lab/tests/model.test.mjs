@@ -154,3 +154,9 @@ test("agent-facing results stay small, so each question stays cheap", () => {
   assert.ok(JSON.stringify(c).length < 1200, String(JSON.stringify(c).length));
   assert.ok(JSON.stringify(modelBrief()).length < 3500);
 });
+
+test("a tiny dip below Rt = 1 is not reported as a resurgence (calibrated, treatment doubled)", () => {
+  const c = compareScenarios({ years: 100, scenarios: [{ treatment: 1 }, { prevention: 0.5 }] });
+  assert.equal(c.scenarios[0].resurgenceYear, null, `got ${c.scenarios[0].resurgenceYear}`);
+  assert.ok(c.scenarios[1].resurgenceYear > 50);
+});

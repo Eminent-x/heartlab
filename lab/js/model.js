@@ -256,12 +256,15 @@ export function simulate({ params = THESIS_PARAMS, initial = THESIS_INITIAL, yea
 /**
  * The first time Rt rises through 1 after the start, by linear interpolation, or null.
  */
+/** Rt must first fall below this for a later rise through 1 to count as a resurgence. */
+export const RESURGENCE_DIP = 0.98;
+
 export function resurgenceYear(run) {
   // Count only a real return: Rt must first have been clearly below 1. The calibrated
   // baseline starts balanced at Rt = 1, which is not a resurgence.
   let wasBelow = false;
   for (let i = 1; i < run.t.length; i += 1) {
-    if (run.Rt[i - 1] < 0.995) wasBelow = true;
+    if (run.Rt[i - 1] < RESURGENCE_DIP) wasBelow = true;
     if (wasBelow && run.Rt[i - 1] < 1 && run.Rt[i] >= 1) {
       const f = (1 - run.Rt[i - 1]) / (run.Rt[i] - run.Rt[i - 1]);
       return run.t[i - 1] + f * (run.t[i] - run.t[i - 1]);
