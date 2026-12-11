@@ -7,9 +7,9 @@ const RESULT_SIDE = {
   additionalProperties: false,
   required: ["r0", "ihdDeathsPer100kStart"],
   properties: {
-    r0: { type: "number", minimum: 0, maximum: 50, description: "R0 as the lab reported." },
-    resurgenceYear: { type: "number", minimum: 0, maximum: 200, description: "Resurgence year as reported; omit if none." },
-    ihdDeathsPer100kStart: { type: "number", minimum: 0, maximum: 100000, description: "IHD deaths per 100,000 as reported." },
+    r0: { type: "number", minimum: 0, maximum: 50, description: "R0 exactly as the lab reported, all decimals kept." },
+    resurgenceYear: { type: "number", minimum: 0, maximum: 200, description: "Resurgence year exactly as reported, decimals kept (11.6, not 12); omit if none." },
+    ihdDeathsPer100kStart: { type: "number", minimum: 0, maximum: 100000, description: "IHD deaths per 100,000 exactly as reported." },
   },
 };
 
