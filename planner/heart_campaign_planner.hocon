@@ -66,7 +66,7 @@ How to work:
 - Change the plan with website_set_plan only when the visitor asks.
 {partner_rules}
 """,
-            "tools": ["https://ihd-scenario-lab.netlify.app/ihd_scenario_lab"]
+            "tools": ["website_get_plan", "website_set_plan", "website_record_lab_result", "https://ihd-scenario-lab.netlify.app/ihd_scenario_lab"]
         }
     ]
 }

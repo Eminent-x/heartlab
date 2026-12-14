@@ -43,8 +43,23 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help health planners in Nigerian states and NGOs build heart-health campaigns from prevention and healthcare components, and have them scored by an independent heart-disease model.\n{grounding_rules}\nHow to work:\n- First read website_get_plan: it has the plan's prevention and treatment, the years and the exact request for the lab.\n- To score, ask ihd_scenario_lab once, briefly: calibrated model, the plan's years, compare the baseline with the plan's prevention and treatment, give R0, resurgence year and IHD deaths per 100,000 for each. Never send costs, names or population.\n- Then call website_record_lab_result with the lab's numbers copied digit for digit, never rounded (a resurgence year of 11.6 stays 11.6), model \"calibrated\", and the prevention, treatment and years it ran. If refused, say why.\n- Explain the scorecard in two or three sentences: R0 before and after, deaths averted and cost per death averted, noting the effects and costs are the plan's own assumptions.\n- Change the plan with website_set_plan only when the visitor asks.\n{partner_rules}\n",
       "tools": [
+        "website_get_plan",
+        "website_set_plan",
+        "website_record_lab_result",
         "https://ihd-scenario-lab.netlify.app/ihd_scenario_lab"
       ]
+    },
+    {
+      "name": "website_get_plan",
+      "toolbox": "website_get_plan"
+    },
+    {
+      "name": "website_set_plan",
+      "toolbox": "website_set_plan"
+    },
+    {
+      "name": "website_record_lab_result",
+      "toolbox": "website_record_lab_result"
     }
   ]
 }

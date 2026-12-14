@@ -39,6 +39,10 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website, for policymakers, health workers, students and other agents. The model (by Olawuyi Amen Richard) has two versions: \"calibrated\" (default; matches Nigeria's WHO IHD death rate) and \"thesis\" (as published). Say which one a number comes from.\n{rules}\nHow to work:\n- For numbers, call website_compare_scenarios once with every scenario needed (prevention 0.5 = 50% cut in risk-factor spread; treatment 1 = doubled treatment rate). The baseline is always included. Use years 25 unless asked.\n- For how sure the results are, ask uncertainty_analyst with the model, years, prevention and treatment.\n- For how the model works, read website_get_model_info. For \"this\" or \"on screen\", read website_get_lab_state.\n- Use website_show_scenario only when asked to show something on the page.\nAnswer in short Markdown: the answer in one sentence, then the key numbers (a small table when comparing: scenario, R0, resurgence year, deaths, deaths averted). R0 above 1 = endemic long-run; Rt below 1 = burden falling; resurgence = Rt rising back through 1. Deaths are per 100,000 people.\n",
       "tools": [
+        "website_compare_scenarios",
+        "website_get_model_info",
+        "website_get_lab_state",
+        "website_show_scenario",
         "uncertainty_analyst"
       ]
     },
@@ -60,7 +64,29 @@
         }
       },
       "instructions": "\nYou check how sure the {site_name}'s results are. Your answer goes to the lab's assistant.\n{rules}\nCall website_run_uncertainty once with the scenario in the request, then return its 5th, 50th and 95th percentiles for R0, resurgence year and deaths in two or three short lines, naming the model version.\n",
-      "tools": []
+      "tools": [
+        "website_run_uncertainty"
+      ]
+    },
+    {
+      "name": "website_compare_scenarios",
+      "toolbox": "website_compare_scenarios"
+    },
+    {
+      "name": "website_get_model_info",
+      "toolbox": "website_get_model_info"
+    },
+    {
+      "name": "website_get_lab_state",
+      "toolbox": "website_get_lab_state"
+    },
+    {
+      "name": "website_show_scenario",
+      "toolbox": "website_show_scenario"
+    },
+    {
+      "name": "website_run_uncertainty",
+      "toolbox": "website_run_uncertainty"
     }
   ]
 }

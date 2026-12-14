@@ -56,7 +56,7 @@ How to work:
 - Use website_show_scenario only when asked to show something on the page.
 Answer in short Markdown: the answer in one sentence, then the key numbers (a small table when comparing: scenario, R0, resurgence year, deaths, deaths averted). R0 above 1 = endemic long-run; Rt below 1 = burden falling; resurgence = Rt rising back through 1. Deaths are per 100,000 people.
 """,
-            "tools": ["uncertainty_analyst"]
+            "tools": ["website_compare_scenarios", "website_get_model_info", "website_get_lab_state", "website_show_scenario", "uncertainty_analyst"]
         },
         {
             "name": "uncertainty_analyst",
@@ -75,7 +75,7 @@ You check how sure the {site_name}'s results are. Your answer goes to the lab's 
 {rules}
 Call website_run_uncertainty once with the scenario in the request, then return its 5th, 50th and 95th percentiles for R0, resurgence year and deaths in two or three short lines, naming the model version.
 """,
-            "tools": []
+            "tools": ["website_run_uncertainty"]
         }
     ]
 }
